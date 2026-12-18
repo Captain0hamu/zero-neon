@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Id": "zeroneon_relay",
+        "Name": "Zero Neon • Broadcast Link",
+        "Description": "Connect pointer, windows and desktop switching to the Zero Neon overlay",
+        "Icon": "video-display",
+        "License": "GPL-3.0-or-later",
+        "EnabledByDefault": false
+    },
+    "X-Plasma-API": "javascript"
+}

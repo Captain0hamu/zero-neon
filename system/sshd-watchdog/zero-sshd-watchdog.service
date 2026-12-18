@@ -1,0 +1,16 @@
+[Unit]
+Description=Zero: start sshd only when it is stopped
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/libexec/zero-sshd-watchdog
+TimeoutStartSec=30s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX

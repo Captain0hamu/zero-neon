@@ -1,0 +1,17 @@
+[Unit]
+Description=Zero Neon — Cosmic Groove Wayland effects and local news voice
+PartOf=graphical-session.target
+After=plasma-kwin_wayland.service plasma-plasmashell.service
+
+[Service]
+Type=dbus
+BusName=org.zeroneon.FX
+ExecStart=%h/.local/share/zero-fx/zero-fx-render
+Environment=QT_QPA_PLATFORM=wayland OPENBLAS_NUM_THREADS=1
+Restart=on-failure
+RestartSec=2s
+TimeoutStartSec=20s
+Slice=app.slice
+
+[Install]
+WantedBy=plasma-workspace.target

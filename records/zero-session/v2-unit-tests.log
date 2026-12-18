@@ -1,0 +1,96 @@
+Recover: /usr/bin/systemctl start tailscaled.service
+Recover: /usr/bin/systemctl start NetworkManager.service
+Recovery tick: actions=2 errors=0 check_only=False
+Recovery tick: actions=0 errors=2 check_only=False
+Would run: /usr/bin/systemctl start tailscaled.service
+Would run: /usr/bin/rfkill unblock 1
+Would run: /usr/bin/nmcli --wait 3 --colors no networking on
+Would run: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 managed yes
+Would run: /usr/bin/ip link set dev wlp0s20f3 up
+Would run: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 autoconnect yes
+Would run: /usr/bin/nmcli --wait 12 --colors no connection up uuid fd494762-cf86-4e22-8865-cd830e2d326d ifname wlp0s20f3
+Recovery tick: actions=7 errors=0 check_only=True
+Recover: /usr/bin/systemctl start tailscaled.service
+Recover: /usr/bin/rfkill unblock 1
+Recover: /usr/bin/nmcli --wait 3 --colors no networking on
+Recover: /usr/bin/nmcli --wait 3 --colors no radio wifi on
+Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 managed yes
+Recover: /usr/bin/ip link set dev wlp0s20f3 up
+Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 autoconnect yes
+Recover: /usr/bin/nmcli --wait 12 --colors no connection up uuid fd494762-cf86-4e22-8865-cd830e2d326d ifname wlp0s20f3
+Recovery tick: actions=8 errors=0 check_only=False
+wlp0s20f3: NM state 70; deferred, no connection interruption.
+Recovery tick: actions=0 errors=0 check_only=False
+Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 autoconnect yes
+Recover: /usr/bin/nmcli --wait 12 --colors no connection up uuid fd494762-cf86-4e22-8865-cd830e2d326d ifname wlp0s20f3
+Recovery tick: actions=2 errors=0 check_only=False
+Recovery tick: actions=0 errors=0 check_only=False
+Recover: /usr/bin/systemctl start tailscaled.service
+Recovery tick: actions=1 errors=1 check_only=False
+Recovery tick: actions=0 errors=0 check_only=False
+Recovery tick: actions=0 errors=1 check_only=False
+Recover: /usr/bin/ip link set dev wlp0s20f3 up
+Recovery tick: actions=1 errors=0 check_only=False
+Recovery tick: actions=0 errors=1 check_only=False
+Recover: /usr/bin/nmcli --wait 3 --colors no networking on
+Recover: /usr/bin/nmcli --wait 3 --colors no radio wifi on
+Recovery tick: actions=2 errors=0 check_only=False
+Recover: /usr/bin/systemctl start tailscaled.service
+Recover: /usr/bin/systemctl start NetworkManager.service
+Recovery tick: actions=2 errors=1 check_only=False
+Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 managed yes
+Recovery tick: actions=1 errors=1 check_only=False
+Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 autoconnect yes
+Recover: /usr/bin/nmcli --wait 12 --colors no connection up uuid fd494762-cf86-4e22-8865-cd830e2d326d ifname wlp0s20f3
+Recovery tick: actions=2 errors=1 check_only=False
+Recover: /usr/bin/rfkill unblock 1
+Recovery tick: actions=1 errors=0 check_only=False
+Recover: /usr/bin/systemctl start tailscaled.service
+Recover: /usr/bin/nmcli --wait 3 --colors no radio wifi on
+Recovery tick: actions=2 errors=1 check_only=False
+Recover: /usr/bin/systemctl start tailscaled.service
+Recovery tick: actions=1 errors=0 check_only=False
+Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 managed yes
+Recovery tick: actions=1 errors=0 check_only=False
+Recovery tick: actions=0 errors=1 check_only=False
+Recovery tick: actions=0 errors=1 check_only=False
+test_both_daemons_failed (test_recovery.RecoveryTests.test_both_daemons_failed) ... ok
+test_budget_expiry (test_recovery.RecoveryTests.test_budget_expiry) ... tailscaled: 48-second recovery budget exhausted
+wifi: 48-second recovery budget exhausted
+ok
+test_check_only_never_writes (test_recovery.RecoveryTests.test_check_only_never_writes) ... ok
+test_combined_outage (test_recovery.RecoveryTests.test_combined_outage) ... ok
+test_config_validation (test_recovery.RecoveryTests.test_config_validation) ... ok
+test_connecting_is_not_interrupted (test_recovery.RecoveryTests.test_connecting_is_not_interrupted) ... ok
+test_disconnected_reuses_exact_profile (test_recovery.RecoveryTests.test_disconnected_reuses_exact_profile) ... ok
+test_existing_other_ap_is_not_replaced (test_recovery.RecoveryTests.test_existing_other_ap_is_not_replaced) ... ok
+test_hardware_block_reported_tail_still_started (test_recovery.RecoveryTests.test_hardware_block_reported_tail_still_started) ... wifi: WLAN hardware block: requires physical/firmware intervention
+ok
+test_healthy_no_writes (test_recovery.RecoveryTests.test_healthy_no_writes) ... ok
+test_interface_missing (test_recovery.RecoveryTests.test_interface_missing) ... wifi: wlp0s20f3: absent; no driver reload attempted
+ok
+test_link_down (test_recovery.RecoveryTests.test_link_down) ... ok
+test_mask_is_not_removed (test_recovery.RecoveryTests.test_mask_is_not_removed) ... tailscaled: tailscaled.service: LoadState=masked; no unmask attempted
+ok
+test_networking_and_radio_off (test_recovery.RecoveryTests.test_networking_and_radio_off) ... ok
+test_nm_failure_does_not_skip_tail (test_recovery.RecoveryTests.test_nm_failure_does_not_skip_tail) ... wifi: Command '['/usr/bin/systemctl', 'start', 'NetworkManager.service']' returned non-zero exit status 1.
+ok
+test_persistent_unmanaged_reports_failure (test_recovery.RecoveryTests.test_persistent_unmanaged_reports_failure) ... wifi: wlp0s20f3: remains unmanaged; inspect persistent NM/udev policy
+ok
+test_reconnect_failure_reported (test_recovery.RecoveryTests.test_reconnect_failure_reported) ... wifi: Command '['/usr/bin/nmcli', '--wait', '12', '--colors', 'no', 'connection', 'up', 'uuid', 'fd494762-cf86-4e22-8865-cd830e2d326d', 'ifname', 'wlp0s20f3']' returned non-zero exit status 10.
+ok
+test_soft_block_wlan_only (test_recovery.RecoveryTests.test_soft_block_wlan_only) ... ok
+test_subprocess_locale_is_pinned (test_recovery.RecoveryTests.test_subprocess_locale_is_pinned) ... ok
+test_tail_failure_does_not_skip_wifi (test_recovery.RecoveryTests.test_tail_failure_does_not_skip_wifi) ... tailscaled: Command '['/usr/bin/systemctl', 'start', 'tailscaled.service']' returned non-zero exit status 1.
+ok
+test_tailscaled_stop (test_recovery.RecoveryTests.test_tailscaled_stop) ... ok
+test_unmanaged (test_recovery.RecoveryTests.test_unmanaged) ... ok
+test_wrong_profile_binding_rejected (test_recovery.RecoveryTests.test_wrong_profile_binding_rejected) ... wifi: Configured saved profile has the wrong type/interface
+ok
+test_wrong_profile_rejected (test_recovery.RecoveryTests.test_wrong_profile_rejected) ... wifi: Configured saved profile has the wrong type/interface
+ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.002s
+
+OK

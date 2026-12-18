@@ -1,0 +1,5 @@
+[Applications][kitty]
+Seen=true
+
+[Services][kwrited]
+ShowPopups=false

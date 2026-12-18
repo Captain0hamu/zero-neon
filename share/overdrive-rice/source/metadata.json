@@ -1,0 +1,11 @@
+{
+  "KPackageStructure": "Plasma/Wallpaper",
+  "KPlugin": {
+    "Id": "org.nixos.overdrive",
+    "Name": "Overdrive // CPU Pressure",
+    "Description": "An increasingly concerned live desktop",
+    "Icon": "utilities-system-monitor",
+    "Version": "1.0"
+  },
+  "X-KDE-ParentApp": "org.kde.plasmashell"
+}

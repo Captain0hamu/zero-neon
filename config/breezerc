@@ -1,0 +1,9 @@
+[Common]
+RoundedCorners=true
+ShadowColor=117,64,183
+ShadowSize=ShadowVeryLarge
+ShadowStrength=160
+
+[Windeco]
+DrawBackgroundGradient=true
+TitleAlignment=AlignCenterFullWidth

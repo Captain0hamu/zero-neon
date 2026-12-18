@@ -1,0 +1,72 @@
+Recover: /usr/bin/systemctl start tailscaled.service
+Recover: /usr/bin/systemctl start NetworkManager.service
+Recovery tick: actions=2 errors=0 check_only=False
+.tailscaled: 48-second recovery budget exhausted
+wifi: 48-second recovery budget exhausted
+Recovery tick: actions=0 errors=2 check_only=False
+.Would run: /usr/bin/systemctl start tailscaled.service
+Would run: /usr/bin/rfkill unblock 1
+Would run: /usr/bin/nmcli --wait 3 --colors no networking on
+Would run: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 managed yes
+Would run: /usr/bin/ip link set dev wlp0s20f3 up
+Would run: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 autoconnect yes
+Would run: /usr/bin/nmcli --wait 12 --colors no connection up uuid fd494762-cf86-4e22-8865-cd830e2d326d ifname wlp0s20f3
+Recovery tick: actions=7 errors=0 check_only=True
+.Recover: /usr/bin/systemctl start tailscaled.service
+Recover: /usr/bin/rfkill unblock 1
+Recover: /usr/bin/nmcli --wait 3 --colors no networking on
+Recover: /usr/bin/nmcli --wait 3 --colors no radio wifi on
+Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 managed yes
+Recover: /usr/bin/ip link set dev wlp0s20f3 up
+Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 autoconnect yes
+Recover: /usr/bin/nmcli --wait 12 --colors no connection up uuid fd494762-cf86-4e22-8865-cd830e2d326d ifname wlp0s20f3
+Recovery tick: actions=8 errors=0 check_only=False
+..wlp0s20f3: NM state 70; deferred, no connection interruption.
+Recovery tick: actions=0 errors=0 check_only=False
+.Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 autoconnect yes
+Recover: /usr/bin/nmcli --wait 12 --colors no connection up uuid fd494762-cf86-4e22-8865-cd830e2d326d ifname wlp0s20f3
+Recovery tick: actions=2 errors=0 check_only=False
+.Recovery tick: actions=0 errors=0 check_only=False
+.Recover: /usr/bin/systemctl start tailscaled.service
+wifi: WLAN hardware block: requires physical/firmware intervention
+Recovery tick: actions=1 errors=1 check_only=False
+.Recovery tick: actions=0 errors=0 check_only=False
+.wifi: wlp0s20f3: absent; no driver reload attempted
+Recovery tick: actions=0 errors=1 check_only=False
+.Recover: /usr/bin/ip link set dev wlp0s20f3 up
+Recovery tick: actions=1 errors=0 check_only=False
+.tailscaled: tailscaled.service: LoadState=masked; no unmask attempted
+Recovery tick: actions=0 errors=1 check_only=False
+.Recover: /usr/bin/nmcli --wait 3 --colors no networking on
+Recover: /usr/bin/nmcli --wait 3 --colors no radio wifi on
+Recovery tick: actions=2 errors=0 check_only=False
+.Recover: /usr/bin/systemctl start tailscaled.service
+Recover: /usr/bin/systemctl start NetworkManager.service
+wifi: Command '['/usr/bin/systemctl', 'start', 'NetworkManager.service']' returned non-zero exit status 1.
+Recovery tick: actions=2 errors=1 check_only=False
+.Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 managed yes
+wifi: wlp0s20f3: remains unmanaged; inspect persistent NM/udev policy
+Recovery tick: actions=1 errors=1 check_only=False
+.Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 autoconnect yes
+Recover: /usr/bin/nmcli --wait 12 --colors no connection up uuid fd494762-cf86-4e22-8865-cd830e2d326d ifname wlp0s20f3
+wifi: Command '['/usr/bin/nmcli', '--wait', '12', '--colors', 'no', 'connection', 'up', 'uuid', 'fd494762-cf86-4e22-8865-cd830e2d326d', 'ifname', 'wlp0s20f3']' returned non-zero exit status 10.
+Recovery tick: actions=2 errors=1 check_only=False
+.Recover: /usr/bin/rfkill unblock 1
+Recovery tick: actions=1 errors=0 check_only=False
+..Recover: /usr/bin/systemctl start tailscaled.service
+tailscaled: Command '['/usr/bin/systemctl', 'start', 'tailscaled.service']' returned non-zero exit status 1.
+Recover: /usr/bin/nmcli --wait 3 --colors no radio wifi on
+Recovery tick: actions=2 errors=1 check_only=False
+.Recover: /usr/bin/systemctl start tailscaled.service
+Recovery tick: actions=1 errors=0 check_only=False
+.Recover: /usr/bin/nmcli --wait 3 --colors no device set wlp0s20f3 managed yes
+Recovery tick: actions=1 errors=0 check_only=False
+.wifi: Configured saved profile has the wrong type/interface
+Recovery tick: actions=0 errors=1 check_only=False
+.wifi: Configured saved profile has the wrong type/interface
+Recovery tick: actions=0 errors=1 check_only=False
+.
+----------------------------------------------------------------------
+Ran 24 tests in 0.002s
+
+OK

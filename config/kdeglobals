@@ -1,0 +1,168 @@
+[ColorEffects:Disabled]
+ChangeSelectionColor=
+Color=56,56,56
+ColorAmount=0
+ColorEffect=0
+ContrastAmount=0.65
+ContrastEffect=1
+Enable=
+IntensityAmount=0.1
+IntensityEffect=2
+
+[ColorEffects:Inactive]
+ChangeSelectionColor=true
+Color=112,111,110
+ColorAmount=0.025
+ColorEffect=2
+ContrastAmount=0.1
+ContrastEffect=2
+Enable=false
+IntensityAmount=0
+IntensityEffect=0
+
+[Colors:Button]
+BackgroundAlternate=191,33,160
+BackgroundNormal=42,32,62
+DecorationFocus=255,34,203
+DecorationHover=255,34,203
+ForegroundActive=255,34,203
+ForegroundInactive=158,149,181
+ForegroundLink=255,187,231
+ForegroundNegative=255,112,143
+ForegroundNeutral=255,198,109
+ForegroundNormal=238,234,255
+ForegroundPositive=121,235,181
+ForegroundVisited=229,150,246
+
+[Colors:Complementary]
+BackgroundAlternate=35,28,53
+BackgroundNormal=23,18,35
+DecorationFocus=255,34,203
+DecorationHover=255,34,203
+ForegroundActive=255,34,203
+ForegroundInactive=158,149,181
+ForegroundLink=255,34,203
+ForegroundNegative=255,112,143
+ForegroundNeutral=255,198,109
+ForegroundNormal=238,234,255
+ForegroundPositive=121,235,181
+ForegroundVisited=229,150,246
+
+[Colors:Header]
+BackgroundAlternate=35,28,53
+BackgroundNormal=35,25,53
+DecorationFocus=255,34,203
+DecorationHover=255,34,203
+ForegroundActive=255,34,203
+ForegroundInactive=158,149,181
+ForegroundLink=255,34,203
+ForegroundNegative=255,112,143
+ForegroundNeutral=255,198,109
+ForegroundNormal=238,234,255
+ForegroundPositive=121,235,181
+ForegroundVisited=229,150,246
+
+[Colors:Header][Inactive]
+BackgroundAlternate=35,28,53
+BackgroundNormal=23,18,35
+DecorationFocus=183,132,255
+DecorationHover=94,228,245
+ForegroundActive=192,151,255
+ForegroundInactive=158,149,181
+ForegroundLink=91,224,239
+ForegroundNegative=255,112,143
+ForegroundNeutral=255,198,109
+ForegroundNormal=238,234,255
+ForegroundPositive=121,235,181
+ForegroundVisited=229,150,246
+
+[Colors:Selection]
+BackgroundAlternate=183,27,149
+BackgroundNormal=183,27,149
+DecorationFocus=255,34,203
+DecorationHover=255,34,203
+ForegroundActive=255,34,203
+ForegroundInactive=255,255,255
+ForegroundLink=189,0,150
+ForegroundNegative=105,12,39
+ForegroundNeutral=94,47,0
+ForegroundNormal=255,255,255
+ForegroundPositive=0,66,36
+ForegroundVisited=77,18,94
+
+[Colors:Tooltip]
+BackgroundAlternate=35,28,53
+BackgroundNormal=23,18,35
+DecorationFocus=255,34,203
+DecorationHover=255,34,203
+ForegroundActive=255,34,203
+ForegroundInactive=158,149,181
+ForegroundLink=255,34,203
+ForegroundNegative=255,112,143
+ForegroundNeutral=255,198,109
+ForegroundNormal=238,234,255
+ForegroundPositive=121,235,181
+ForegroundVisited=229,150,246
+
+[Colors:View]
+BackgroundAlternate=26,21,39
+BackgroundNormal=15,12,24
+DecorationFocus=255,34,203
+DecorationHover=255,34,203
+ForegroundActive=255,34,203
+ForegroundInactive=158,149,181
+ForegroundLink=255,34,203
+ForegroundNegative=255,112,143
+ForegroundNeutral=255,198,109
+ForegroundNormal=238,234,255
+ForegroundPositive=121,235,181
+ForegroundVisited=229,150,246
+
+[Colors:Window]
+BackgroundAlternate=35,28,53
+BackgroundNormal=23,18,35
+DecorationFocus=255,34,203
+DecorationHover=255,34,203
+ForegroundActive=255,34,203
+ForegroundInactive=158,149,181
+ForegroundLink=255,34,203
+ForegroundNegative=255,112,143
+ForegroundNeutral=255,198,109
+ForegroundNormal=238,234,255
+ForegroundPositive=121,235,181
+ForegroundVisited=229,150,246
+
+[General]
+ColorScheme=ZeroNeon
+ColorSchemeHash=8d6f699df7f213409f2dfcc0cf07cc030cd9b57b
+
+[KDE]
+AnimationDurationFactor=0.85
+LookAndFeelPackage=org.kde.breezedark.desktop
+contrast=4
+frameContrast=0.2
+
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=true
+Decoration position=2
+Show Full Path=false
+Show Inline Previews=true
+Show Preview=false
+Show Speedbar=true
+Show hidden files=false
+Sort by=Name
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=140
+View Style=DetailTree
+
+[WM]
+activeBackground=44,28,69
+activeBlend=183,132,255
+activeForeground=243,234,255
+inactiveBackground=23,18,35
+inactiveBlend=42,31,60
+inactiveForeground=151,139,173

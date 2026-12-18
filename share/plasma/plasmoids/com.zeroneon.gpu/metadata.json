@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Category": "System Information",
+        "Description": "ZeroNeon RTX 4050 GPU Monitor Ring",
+        "EnabledByDefault": true,
+        "Icon": "video-display",
+        "Id": "com.zeroneon.gpu",
+        "License": "MIT",
+        "Name": "ZeroNeon GPU"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

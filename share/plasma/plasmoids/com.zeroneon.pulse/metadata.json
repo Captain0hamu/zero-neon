@@ -1,0 +1,12 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Id": "com.zeroneon.pulse",
+        "Name": "Zero Neon • CPU Pulse",
+        "Description": "Twin neon rails and a live CPU heartbeat for the floating dock",
+        "Category": "System Information",
+        "Icon": "utilities-system-monitor",
+        "License": "MIT"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

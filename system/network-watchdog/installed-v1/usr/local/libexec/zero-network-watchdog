@@ -1,0 +1,74 @@
+#!/usr/bin/bash
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin
+export LC_ALL=C
+
+nm() {
+    /usr/bin/timeout 5s /usr/bin/nmcli --wait 3 --colors no "$@"
+}
+
+state=$(/usr/bin/systemctl show --property=ActiveState --value NetworkManager.service)
+case "$state" in
+    active|reloading) ;;
+    activating|deactivating)
+        printf 'NetworkManager is transitioning; checking again at the next tick.\n'
+        exit 0
+        ;;
+    inactive|failed)
+        printf 'NetworkManager is %s; requesting start.\n' "$state"
+        /usr/bin/timeout 15s /usr/bin/systemctl start NetworkManager.service
+        ;;
+    *)
+        printf >&2 'Unexpected NetworkManager state: %s\n' "$state"
+        exit 1
+        ;;
+esac
+
+networking=$(nm networking)
+case "$networking" in
+    enabled) ;;
+    disabled)
+        printf 'Networking is disabled; requesting networking on.\n'
+        nm networking on
+        [[ $(nm networking) == enabled ]] || {
+            printf >&2 'NetworkManager did not enable networking.\n'
+            exit 1
+        }
+        ;;
+    *)
+        printf >&2 'Unexpected networking state: %s\n' "$networking"
+        exit 1
+        ;;
+esac
+
+wifi=$(nm radio wifi)
+changed=false
+case "$wifi" in
+    enabled) ;;
+    disabled)
+        printf 'Wi-Fi is disabled; requesting radio wifi on.\n'
+        nm radio wifi on
+        changed=true
+        ;;
+    *)
+        printf >&2 'Unexpected Wi-Fi state: %s\n' "$wifi"
+        exit 1
+        ;;
+esac
+
+hardware=$(nm --get-values WIFI-HW general)
+if [[ $hardware == disabled ]]; then
+    printf >&2 'Wi-Fi hardware is blocked; a software watchdog cannot override the physical radio state.\n'
+    exit 1
+fi
+if [[ $hardware != enabled ]]; then
+    printf >&2 'Unexpected Wi-Fi hardware state: %s\n' "$hardware"
+    exit 1
+fi
+if [[ $changed == true && $(nm radio wifi) != enabled ]]; then
+    printf >&2 'NetworkManager did not enable the Wi-Fi software radio.\n'
+    exit 1
+fi
+# Existing saved connection profiles and their autoconnect settings are retained.
+# Never disconnect an active connection, choose a different AP, or restart an
+# already running NetworkManager.

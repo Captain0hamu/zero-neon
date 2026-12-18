@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Watch the remote Plasma desktop in Kitty or mpv over a single SSH connection."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import secrets
+import select
+import shlex
+import shutil
+import signal
+import socket
+import struct
+import subprocess as sp
+import sys
+import termios
+import time
+import tty
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--mpv", action="store_true", help="Show the desktop in mpv (Spectacle by default; no screen picker)")
+parser.add_argument("--snap", action="store_true", help="Explicitly select the default mpv snapshot mode (up to 2 fps)")
+parser.add_argument("--cpu", action="store_true", help="Use software H.264 instead of the remote NVIDIA encoder")
+parser.add_argument("--window", action="store_true", help="Open a new Kitty window")
+parser.add_argument("--smooth", action="store_true", help="Use PipeWire with the remote KDE screen picker (mpv: 720p30)")
+parser.add_argument("--demo", action="store_true", help="Run the UFO sequence after the first frame")
+parser.add_argument("--check", action="store_true", help="Receive and decode a short sample without displaying it")
+parser.add_argument("--width", type=int, help="Maximum transmitted width (320–1920)")
+parser.add_argument("--fps", type=int, help="Maximum refresh rate (mpv: 1–2, mpv --smooth: 1–60, Kitty: 1–20)")
+args = parser.parse_args()
+if (args.snap or args.cpu) and not args.mpv:
+    parser.error("--snap and --cpu require --mpv")
+if args.snap and args.smooth:
+    parser.error("Choose either --snap or --smooth.")
+if args.mpv:
+    mode = "mpv" if args.smooth else "mpv-snap"
+    max_rate, default_rate = (60, 30) if args.smooth else (2, 2)
+    mpv = Path(__file__).resolve().parent / ".mpv-runtime/bin/mpv"
+    if not mpv.is_file():
+        mpv = shutil.which("mpv")
+        if not mpv:
+            parser.error("Install mpv, or run nix-build '<nixpkgs>' -A mpv -o .mpv-runtime next to view.")
+else:
+    mode = "portal" if args.smooth else "snap"
+    max_rate, default_rate = 20, (12 if args.smooth else 2)
+rate = args.fps if args.fps is not None else default_rate
+width = args.width if args.width is not None else (1280 if args.mpv else 1120)
+if not 320 <= width <= 1920 or not 1 <= rate <= max_rate:
+    parser.error(f"width: 320–1920, fps: 1–{max_rate}")
+
+host = os.getenv("ZERO_HOST", "arch@100.79.116.25")
+alias = os.getenv("ZERO_HOST_KEY_ALIAS", "172.16.69.71")
+if args.window and not args.mpv:
+    command = [str(Path(__file__).resolve()), *[a for a in sys.argv[1:] if a != "--window"]]
+    os.execvp("kitty", ["kitty", "--detach", "--title", "ZERO NEON // Plasma monitor", *command])
+if not (args.check or args.mpv) and not (sys.stdin.isatty() and sys.stdout.isatty() and
+                                       ("KITTY_WINDOW_ID" in os.environ or os.getenv("TERM") == "xterm-kitty")):
+    parser.error("Run inside Kitty, or use --window.")
+
+sender_args = [mode, str(width), str(rate)]
+if args.cpu:
+    sender_args.append("cpu")
+remote = """set -e
+export LANG=C.UTF-8 XDG_RUNTIME_DIR="/run/user/$(id -u)"
+export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus" QT_QPA_PLATFORM=wayland
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=KDE
+export WAYLAND_DISPLAY=$(systemctl --user show-environment | sed -n 's/^WAYLAND_DISPLAY=//p')
+test -n "$WAYLAND_DISPLAY" || { echo 'No Wayland session.' >&2; exit 3; }
+exec "$HOME/.local/share/zero-fx/kitty-view" """ + shlex.join(sender_args)
+ssh = ["ssh", "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+       "-o", "UpdateHostKeys=no", "-o", "HostKeyAlias=" + alias, "-o", "ConnectTimeout=8",
+       "-o", "ServerAliveInterval=5", "-o", "ServerAliveCountMax=2", "--", host, remote]
+image_id = secrets.randbelow(2**31-2) + 1
+delete = f"\033_Ga=d,d=I,i={image_id},q=2\033\\".encode()
+
+
+def write(data):
+    sys.stdout.buffer.write(data)
+    sys.stdout.buffer.flush()
+
+
+def present(jpeg, fps):
+    if not jpeg.startswith(b"\xff\xd8") or not jpeg.endswith(b"\xff\xd9"):
+        raise RuntimeError("Invalid image stream")
+    if args.check:
+        x, y, w, h = 90, 30, 720, 480
+    else:
+        y, x, w, h = struct.unpack("HHHH", fcntl.ioctl(1, termios.TIOCGWINSZ, bytes(8)))
+        w, h = w or x*9, h or y*18
+    if y < 3 or x < 4:
+        return
+    transfer = "stream" if args.check else "memory"
+    icat = ["kitten", "icat", "--stdin=yes", "--passthrough=none", "--engine=builtin",
+            "--transfer-mode="+transfer, "--scale-up", "--image-id="+str(image_id),
+            f"--use-window-size={x},{y},{w},{h}", f"--place={x}x{y-1}@0x0"]
+    picture = sp.run(icat, input=jpeg, stdout=sp.PIPE, check=True, timeout=5).stdout
+    if args.check:
+        if b"\033_G" not in picture:
+            raise RuntimeError("No Kitty graphics data received")
+        return
+    label = f"  LIVE   {host}   /   {mode.upper()}   {fps:.1f} fps     D  demo     Q  close  "
+    bar = f"\033[{y};1H\033[48;2;34;21;57m\033[38;2;117;246;240m\033[2K{label[:x-1]}\033[0m"
+    write(b"\033[?2026h" + delete + picture + bar.encode() + b"\033[?2026l")
+
+
+def watch(proc):
+    frames = 0
+    start = time.monotonic()
+    first = next_frame = start
+    waiting = False
+    buffer = bytearray()
+    while True:
+        now = time.monotonic()
+        if not waiting and now >= next_frame:
+            proc.stdin.write(b"n")
+            waiting = True
+            next_frame = now + 1/rate
+        inputs = [proc.stdout] if args.check else [proc.stdout, sys.stdin]
+        ready, _, _ = select.select(inputs, [], [], None if waiting else max(0, next_frame-now))
+        if sys.stdin in ready:
+            key = os.read(0, 32).lower()
+            if not key or b"q" in key or b"\x1b" in key:
+                return
+            if b"d" in key:
+                proc.stdin.write(b"d")
+        if proc.stdout not in ready:
+            continue
+        data = os.read(proc.stdout.fileno(), 262144)
+        if not data:
+            if proc.wait(timeout=3) != 0 or not frames:
+                raise RuntimeError("Capture ended. Check KDE lock state, SSH, or screen-sharing permission.")
+            return
+        buffer.extend(data)
+        if len(buffer) < 4:
+            continue
+        size = struct.unpack_from("!I", buffer)[0]
+        if not 0 < size < 16*1024*1024:
+            raise RuntimeError("Unexpected SSH data")
+        if len(buffer) < size+4:
+            continue
+        now = time.monotonic()
+        if not frames:
+            first = now
+            if args.demo:
+                proc.stdin.write(b"d")
+        fps = frames / max(now-first, .001)
+        present(bytes(buffer[4:]), fps)
+        frames += 1
+        buffer.clear()
+        waiting = False
+        if args.check and frames == 3:
+            print(f"{host}: {frames} JPEG frames decoded by Kitty, {fps:.1f} fps")
+            return
+
+
+def watch_mpv(proc):
+    # mpv reads the video pipe directly. The socketpair is private to this
+    # process and mpv, and carries only local playback events and key bindings.
+    local, child = socket.socketpair()
+    samples = max(3, rate)
+    options = [mpv, "--no-config", "--no-input-terminal", "--msg-level=all=error",
+               "--profile=low-latency", "--no-cache", "--untimed", "--no-audio",
+               "--demuxer=lavf", "--demuxer-lavf-format=h264", "--demuxer-lavf-probe-info=no",
+               "--demuxer-readahead-secs=0", "--no-correct-pts", f"--container-fps-override={rate}",
+               "--no-osc", "--no-input-builtin-drag-and-drop", f"--input-ipc-client=fd://{child.fileno()}"]
+    if args.check:
+        options += ["--vo=null", f"--frames={samples}"]
+    else:
+        label = "PipeWire" if args.smooth else "Spectacle"
+        options += ["--force-window=immediate", "--autofit-larger=90%x90%",
+                    f"--title=ZERO NEON // Plasma · {label}   [D] demo   [F] fullscreen   [Q] close"]
+
+    def command(*values):
+        local.sendall((json.dumps({"command": values}) + "\n").encode())
+
+    started = None
+    quit_by_key = False
+    if args.smooth:
+        print("向こうの KDE で共有する画面を選び、「共有」を押してください。", flush=True)
+    with local, child, sp.Popen([*options, "-"], stdin=proc.stdout, pass_fds=(child.fileno(),)) as player:
+        child.close()
+        proc.stdout.close()
+        try:
+            for key in ("d", "D"):
+                command("keybind", key, "script-message zero-demo")
+            for key in ("q", "Q", "ESC"):
+                command("keybind", key, "quit")
+            command("keybind", "F", "cycle fullscreen")
+            command("keybind", "SPACE", "ignore")
+            with local.makefile("rb") as events:
+                for line in events:
+                    event = json.loads(line)
+                    kind = event.get("event")
+                    if kind == "file-loaded" and not args.check:
+                        hint = "Select a screen on the remote KDE desktop" if args.smooth else "Connecting to Plasma..."
+                        command("show-text", hint, 120000)
+                    elif kind == "playback-restart" and started is None:
+                        started = time.monotonic()
+                        command("get_property", "video-params")
+                        if not args.check:
+                            command("show-text", "LIVE     D  demo     F  fullscreen     Q  close", 2000)
+                        if args.demo:
+                            proc.stdin.write(b"d")
+                    elif kind == "client-message" and event.get("args") == ["zero-demo"] and started:
+                        proc.stdin.write(b"d")
+                    elif isinstance(event.get("data"), dict) and "w" in event["data"]:
+                        info = event["data"]
+                        print(f"{host}: mpv · H.264 · {info['w']}×{info['h']} · {mode}", flush=True)
+                    elif kind == "end-file":
+                        quit_by_key = event.get("reason") == "quit"
+                        break
+            if args.check and started and proc.poll() is None:
+                elapsed = time.monotonic() - started
+                print(f"{samples} frames decoded · approx. {(samples-1)/max(elapsed, .001):.1f} fps")
+            elif not quit_by_key and (not started or proc.poll() not in (0, None)):
+                raise RuntimeError("No live video. Check screen sharing, screen lock or SSH.")
+        finally:
+            proc.stdin.close()
+            local.close()
+            try:
+                player.wait(timeout=2)
+            except sp.TimeoutExpired:
+                player.kill()
+
+
+def interrupt(*_):
+    raise KeyboardInterrupt
+
+
+def main():
+    signal.signal(signal.SIGTERM, interrupt)
+    signal.signal(signal.SIGHUP, interrupt)
+    with sp.Popen(ssh, stdin=sp.PIPE, stdout=sp.PIPE, bufsize=0) as proc:
+        old = None
+        try:
+            if args.mpv:
+                watch_mpv(proc)
+                return
+            if not args.check:
+                old = termios.tcgetattr(0)
+                tty.setcbreak(0)
+                hint = "Select the display on the remote PC..." if args.smooth else "Connecting to Plasma..."
+                write(b"\033[?1049h\033[?25l\033[2J\033[H" + hint.encode() + b"  Q: close")
+            watch(proc)
+        finally:
+            if old is not None:
+                termios.tcsetattr(0, termios.TCSADRAIN, old)
+                write(b"\033[?2026l" + delete + b"\033[0m\033[?25h\033[?1049l")
+            proc.stdin.close()
+            try:
+                proc.wait(timeout=2)
+            except sp.TimeoutExpired:
+                proc.kill()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass
+    except (OSError, RuntimeError, sp.SubprocessError) as err:
+        sys.exit(f"zero-neon: {err}")

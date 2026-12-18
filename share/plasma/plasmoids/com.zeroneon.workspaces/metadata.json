@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Category": "Windows and Tasks",
+        "Description": "ZeroNeon animated neon pill workspace switcher",
+        "EnabledByDefault": true,
+        "Icon": "preferences-desktop-virtual",
+        "Id": "com.zeroneon.workspaces",
+        "License": "MIT",
+        "Name": "ZeroNeon Workspaces"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

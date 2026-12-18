@@ -1,0 +1,11 @@
+[Unit]
+Description=Zero: check system networking once per minute
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=60s
+AccuracySec=1s
+Unit=zero-network-watchdog.service
+
+[Install]
+WantedBy=timers.target

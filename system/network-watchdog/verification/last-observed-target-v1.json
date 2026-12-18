@@ -1,0 +1,38 @@
+{
+  "files": {
+    "/usr/local/libexec/zero-network-watchdog": {
+      "sha256": "31f9673c33eb54701b799fecdc6e9a50979e1e746768127a8c46eb48760ca742",
+      "uid": 0,
+      "mode": "0o755"
+    },
+    "/etc/zero-network-watchdog.json": null,
+    "/etc/systemd/system/zero-network-watchdog.service": {
+      "sha256": "1c5fb0c78d4ff7c60cec23432b18cf3b874afe4ab3e954cde6b130425bfd2f94",
+      "uid": 0,
+      "mode": "0o644"
+    },
+    "/etc/systemd/system/zero-network-watchdog.timer": {
+      "sha256": "122142ef71077bb37579b5f50d2e38bf44970af70e5665b09e7e0f931ea205b8",
+      "uid": 0,
+      "mode": "0o644"
+    },
+    "/etc/systemd/system/tailscaled.service.d/50-zero-recovery.conf": null
+  },
+  "units": {
+    "NetworkManager.service": {
+      "active": "active",
+      "enabled": "enabled"
+    },
+    "tailscaled.service": {
+      "active": "active",
+      "enabled": "disabled"
+    },
+    "zero-network-watchdog.timer": {
+      "active": "active",
+      "enabled": "enabled"
+    }
+  },
+  "restart": "on-failure",
+  "smoke": "Result=success\nExecMainStartTimestamp=Thu 2026-12-17 16:43:55 JST\nExecMainStatus=0",
+  "installer_removed": false
+}

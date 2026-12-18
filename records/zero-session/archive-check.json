@@ -1,0 +1,66 @@
+{
+  "archived_at": "2026-12-18T03:20:58.495820+00:00",
+  "remote_refresh": "unavailable: SSH connection timeout on both previously known endpoints",
+  "runtime_status": "v1 last observed active on 2026-12-17; v2 activation not verified",
+  "existing_desktop_files": "preserved; no past source snapshot replaced them",
+  "checks": [
+    {
+      "name": "v2-unit-tests",
+      "command": [
+        "/run/current-system/sw/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_recovery"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "logo-rebuild",
+      "command": [
+        "/run/current-system/sw/bin/python3",
+        "/home/nix/random/zero-neon/tools/build-arzi-logo.py",
+        "--check"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "shell-syntax",
+      "command": [
+        "bash",
+        "-n",
+        "/home/nix/random/zero-neon/share/zero-shell/active.bash"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "sshd-runtime-syntax",
+      "command": [
+        "bash",
+        "-n",
+        "/home/nix/random/zero-neon/system/sshd-watchdog/zero-sshd-watchdog"
+      ],
+      "exit": 0
+    },
+    {
+      "name": "sshd-installer-syntax",
+      "command": [
+        "bash",
+        "-n",
+        "/home/nix/random/zero-neon/system/sshd-watchdog/install-sshd-watchdog.sh"
+      ],
+      "exit": 0
+    }
+  ],
+  "v1_payload_matches_observed_hashes": true,
+  "v2_installer_matches_source": true,
+  "explicit_text_additions_secret_scan": "passed",
+  "not_included": [
+    "private keys",
+    "password hashes",
+    "NetworkManager connection secrets",
+    "Tailscale state/auth keys",
+    "personal relay enrollment state"
+  ]
+}

@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$(readlink -f "$0")")"
+export PATH=/usr/bin:/bin
+/usr/lib/qt6/moc overlay.cpp -o overlay.moc
+g++ -O2 -fPIC -std=c++20 -Wall -Wextra overlay.cpp -o zero-fx-render.new \
+    $(pkg-config --cflags --libs Qt6Gui Qt6DBus) -lLayerShellQtInterface
+mv zero-fx-render.new zero-fx-render

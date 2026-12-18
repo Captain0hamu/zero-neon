@@ -1,0 +1,101 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/v24.11.4/themes/schema.json",
+  "version": 3,
+  "console_title_template": "{{ if .Root }}root @ {{ end }}{{ .Shell }} in {{ .Folder }}",
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "os", "style": "diamond", "leading_diamond": "\ue0b2",
+          "background": "#ff22cb", "foreground": "#140C22",
+          "template": "<b> \uf303 ARCH </b>"
+        },
+        {
+          "type": "shell", "style": "powerline", "powerline_symbol": "\ue0b0",
+          "background": "#00ebff", "foreground": "#140C22",
+          "template": "<b> \uf489 {{ .Name }} </b>"
+        },
+        {
+          "type": "root", "style": "powerline", "powerline_symbol": "\ue0b0",
+          "background": "#ff22cb", "foreground": "#140C22",
+          "template": "<b> \uf09c root </b>"
+        },
+        {
+          "type": "cmake", "style": "powerline", "powerline_symbol": "\ue0b0",
+          "background": "#00ebff", "foreground": "#140C22",
+          "template": "<b> \ue61e \ue61d cmake {{ .Full }} </b>"
+        },
+        {
+          "type": "python", "style": "powerline", "powerline_symbol": "\ue0b0",
+          "background": "#ff22cb", "foreground": "#140C22",
+          "properties": {"display_mode": "context"},
+          "template": " <b>\ue73c {{ if .Venv }}{{ .Venv }} {{ end }}{{ .Full }}</b> "
+        },
+        {
+          "type": "go", "style": "powerline", "powerline_symbol": "\ue0b0",
+          "background": "#00ebff", "foreground": "#140C22",
+          "template": "<b> \ue626 {{ .Full }} </b>"
+        },
+        {
+          "type": "rust", "style": "powerline", "powerline_symbol": "\ue0b0",
+          "background": "#ff22cb", "foreground": "#140C22",
+          "template": " \ue7a8 {{ .Full }} "
+        },
+        {
+          "type": "git", "style": "powerline", "powerline_symbol": "\ue0b0",
+          "background": "#ff22cb", "foreground": "#140C22",
+          "properties": {
+            "branch_icon": " ", "fetch_stash_count": true,
+            "fetch_status": true, "fetch_upstream_icon": true,
+            "fetch_worktree_count": true
+          },
+          "template": "<b> {{ .UpstreamIcon }}{{ .HEAD }}{{if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} \uf044 {{ .Working.String }}{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Staging.Changed }}<#12392A> \uf046 {{ .Staging.String }}{{ end }}{{ if gt .StashCount 0 }} \ueb4b {{ .StashCount }}{{ end }} </b>"
+        }
+      ]
+    },
+    {
+      "type": "prompt", "alignment": "left", "newline": true,
+      "segments": [
+        {"type": "text", "style": "plain", "foreground": "#ff22cb", "template": "\u256d\u2500"},
+        {
+          "type": "session", "style": "plain",
+          "template": "  <#00ebff>\uf007 {{ .UserName }}</> <#ff22cb>|</> <#ff22cb>\udb80\udf79 {{ .HostName }}</>"
+        }
+      ]
+    },
+    {
+      "type": "prompt", "alignment": "left", "newline": true,
+      "segments": [
+        {"type": "text", "style": "plain", "foreground": "#ff22cb", "template": "\u2502"},
+        {
+          "type": "path", "style": "diamond", "leading_diamond": "",
+          "properties": {
+            "folder_icon": " \uf07c ",
+            "folder_separator_icon": " <#ff22cb>\uf061</> ",
+            "home_icon": "\uf015",
+            "max_depth": 4, "right_format": "<u><b>%s</b></u>",
+            "style": "agnoster_short"
+          },
+          "template": "  <#00ebff>{{ if not .Writable }}<#ff22cb>\uf09c {{ end }}{{ if .RootDir }}\ue216{{ else }}{{ .Path }}{{ end }}</> "
+        }
+      ]
+    },
+    {
+      "type": "prompt", "alignment": "left", "newline": true,
+      "segments": [
+        {"type": "text", "style": "plain", "foreground": "#ff22cb", "template": "\u2570\u2500"},
+        {
+          "type": "status", "style": "plain", "foreground": "#00ebff",
+          "foreground_templates": ["{{ if gt .Code 0 }}#ff22cb{{ end }}"],
+          "properties": {"always_enabled": true},
+          "template": "{{ if gt .Code 0 }}\u2718 {{ .Code }} \u276f {{ else }}\u276f {{ end }}"
+        }
+      ]
+    }
+  ],
+  "osc99": true,
+  "secondary_prompt": {"background": "transparent", "foreground": "#ff22cb", "template": "\u2570\u2500\u276f "},
+  "transient_prompt": {"background": "transparent", "foreground": "#00ebff", "template": "\ue285 "}
+}

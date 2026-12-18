@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Category": "Date and Time",
+        "Description": "ZeroNeon minimal frosted neon clock pill",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-time",
+        "Id": "com.zeroneon.clock",
+        "License": "MIT",
+        "Name": "ZeroNeon Clock"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

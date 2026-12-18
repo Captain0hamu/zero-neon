@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="Accent" type="Color"><default>#ff22cb</default></entry>
+    <entry name="Style" type="String"><default>neon</default></entry>
+    <entry name="Motion" type="Bool"><default>true</default></entry>
+    <entry name="Image" type="String"><default></default></entry>
+  </group>
+</kcfg>

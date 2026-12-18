@@ -1,0 +1,11 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Description": "ZeroNeon glass wallpaper with live drifting neon aurora and starlight motes",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "com.zeroneon.livebg",
+        "License": "MIT",
+        "Name": "ZeroNeon Live Aurora"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

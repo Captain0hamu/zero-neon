@@ -1,0 +1,190 @@
+diff --git a/init.bash b/init.bash
+index 283cf0c..28774cc 100644
+--- a/init.bash
++++ b/init.bash
+@@ -1,6 +1,6 @@
+ [[ $- == *i* ]] || return 0
+ _rice_dir=${XDG_STATE_HOME:-$HOME/.local/state}/overdrive-rice
+-_rice_base=${RICE_PROMPT:-${XDG_CONFIG_HOME:-$HOME/.config}/oh-my-posh/distrous-nixos.omp.json}
++_rice_base=${RICE_PROMPT:-${XDG_CONFIG_HOME:-$HOME/.config}/oh-my-posh/zero-neon.omp.json}
+ export RICE_PROMPT=$_rice_base
+ _rice_last=
+ _rice_sync() {
+@@ -11,7 +11,7 @@ _rice_sync() {
+         if [[ $name != reset && -r $_rice_dir/prompt.omp.json ]]; then
+             path=$_rice_dir/prompt.omp.json
+         fi
+-        if [[ -r $path ]]; then
++        if [[ ${TERM-} != dumb && -r $path ]] && command -v oh-my-posh >/dev/null; then
+             eval "$(oh-my-posh init bash --config "$path" --print)"
+         fi
+         if [[ -n ${KITTY_WINDOW_ID:-} && -z ${SSH_CONNECTION:-} && -t 1 &&
+@@ -49,12 +49,12 @@ fastfetch() {
+ complete -W 'neon cyberpunk matrix vaporwave blood monochrome random reset replay on off' rice
+ if [[ -n ${KITTY_WINDOW_ID:-} && -z ${SSH_CONNECTION:-} && -z ${SSH_TTY:-} &&
+       $TERM == xterm-kitty && -t 0 && -t 1 && -z ${BASH_EXECUTION_STRING:-} &&
+-      ${RICE_INTRO:-1} != 0 ]] &&
++      ${RICE_INTRO:-1} != 0 && -z ${NO_FASTFETCH:-} ]] &&
+     mkdir -p "$_rice_dir" &&
+     ( flock -x 9
+       boot=$(</proc/sys/kernel/random/boot_id)
+       [[ -f $_rice_dir/boot && $(<"$_rice_dir/boot") == "$boot" ]] && exit 1
+       printf '%s\n' "$boot" > "$_rice_dir/boot"
+     ) 9>"$_rice_dir/intro.lock"; then
+-    command rice replay
++    command rice replay && export ZERO_FETCH_SHOWN=1
+ fi
+diff --git a/intro.py b/intro.py
+index 3bfb4c0..98e1b31 100644
+--- a/intro.py
++++ b/intro.py
+@@ -55,7 +55,7 @@ def draw(t):
+         out += [f"{esc}{y+h+i+1};1H{esc}2K{esc}{max(1,(cols-len(line))//2+offset)}G"]
+         for j, ch in enumerate(line):
+             out += [color(int(j / 7 + t * 3)), random.choice("01#/░▒╳") if random.random() < noise else ch]
+-    label = ["DECODING  //  SIGNAL LOST", "RENDERING  //  EXTRA RAM", "NIXOS LIVE  //  READY"][min(2, int(t * 1.2))]
++    label = ["DECODING  //  SIGNAL LOST", "RENDERING  //  EXTRA RAM", "ARCH LIVE  //  READY"][min(2, int(t * 1.2))]
+     out += [f"{esc}{y+h+5};{x}H", color(7), label.center(w), esc + "0m"]
+     sys.stdout.write("".join(out))
+     sys.stdout.flush()
+diff --git a/main.qml b/main.qml
+index e1f2525..1e92622 100644
+--- a/main.qml
++++ b/main.qml
+@@ -10,6 +10,9 @@ WallpaperItem {
+     readonly property string styleName: configuration.Style
+     readonly property color accent: configuration.Accent
+     readonly property bool enabledFx: configuration.Motion
++    readonly property string original: configuration.Image
++    readonly property bool isGif: /\.gif$/i.test(original)
++    readonly property bool isGroove: /\/CosmicGroove\.gif$/.test(original)
+ 
+     Sensors.Sensor {
+         id: cpu
+@@ -17,10 +20,23 @@ WallpaperItem {
+         enabled: root.enabledFx && root.visible
+         updateRateLimit: 1000
+     }
+-    property real load: !enabledFx ? 0 : Math.min(100, Number(cpu.value) || 0)
++    property real load: !enabledFx ? 0 : Math.max(0, Math.min(100, Number(cpu.value) || 0))
+     Behavior on load {
+-        NumberAnimation { duration: 850; easing.type: Easing.InOutQuad }
++        NumberAnimation { duration: 760; easing.type: Easing.InOutQuad }
+     }
++    // Use separate rising and falling thresholds: short spikes must not
++    // repeatedly restart a loop when the CPU hovers near a boundary.
++    property int pressure: 0
++    onLoadChanged: {
++        if (load >= 65) pressure = 2
++        else if (load <= 18) pressure = 0
++        else if ((pressure === 0 && load >= 25) ||
++                 (pressure === 2 && load <= 54)) pressure = 1
++    }
++    readonly property real tempo: Math.round(82 + load * 0.72) / 100
++    readonly property string variant: pressure === 2 ? "-Overdrive" : "-Rush"
++    readonly property string clipPath: isGroove && pressure > 0
++        ? original.slice(0, -4) + variant + ".gif" : original
+     function ramp(from, to) { return Math.max(0, Math.min(1, (load - from) / (to - from))) }
+     readonly property real heat: ramp(48, 95)
+     readonly property real shake: ramp(79, 100)
+@@ -43,16 +59,39 @@ WallpaperItem {
+         height: parent.height
+         x: root.dx * root.shake
+         y: root.dy * root.shake
+-        scale: 1 + 0.06 * root.heat + 0.23 * root.shake
++        scale: 1 + (root.isGroove ? 0.03 : 0.06) * root.heat
++                 + (root.isGroove ? 0.055 : 0.23) * root.shake
+         transformOrigin: Item.Center
+-        Image {
++        Item {
+             anchors.fill: parent
+             id: face
+-            source: root.configuration.Image
+-            fillMode: Image.PreserveAspectCrop
+-            layer.enabled: true
++            Image {
++                anchors.fill: parent
++                source: root.isGif ? "" : root.original
++                fillMode: Image.PreserveAspectCrop
++                asynchronous: true
++            }
++            AnimatedImage {
++                id: dance
++                anchors.fill: parent
++                cache: false
++                asynchronous: true
++                retainWhileLoading: true
++                fillMode: Image.PreserveAspectCrop
++                property string failed: ""
++                source: !root.isGif ? "" :
++                        root.clipPath === failed ? root.original : root.clipPath
++                onStatusChanged: {
++                    if (status === Image.Error && source.toString() !== root.original)
++                        failed = source.toString()
++                }
++                speed: root.tempo
++                paused: !root.enabledFx || !root.visible
++            }
++            layer.enabled: root.styleName !== "neon" || root.load > 20
+             layer.effect: MultiEffect {
+-                saturation: (root.styleName === "neon" ? 0 : -1) + root.ramp(20, 65)
++                saturation: (root.styleName === "neon" ? 0 : -1)
++                            + (root.isGroove ? 0.25 : 1) * root.ramp(20, 65)
+             }
+         }
+         Rectangle {
+@@ -77,7 +116,7 @@ WallpaperItem {
+         Rectangle {
+             anchors.fill: parent
+             color: "#ff0827"
+-            opacity: 0.29 * root.heat
++            opacity: (root.isGroove ? 0.14 : 0.29) * root.heat
+         }
+     }
+     // Short signal tears only at saturation. No fullscreen flashing.
+@@ -94,12 +133,12 @@ WallpaperItem {
+         }
+     }
+     Rectangle {
+-        anchors { left: parent.left; bottom: parent.bottom; margins: 36 }
++        anchors { left: parent.left; bottom: parent.bottom; leftMargin: 36; bottomMargin: 68 }
+         height: 68
+         width: 284
+         color: "#dd090718"
+         border.color: root.glitch > 0 ? "#ff3155" : root.accent
+-        opacity: root.ramp(76, 82)
++        opacity: root.ramp(59, 65)
+         visible: opacity > 0
+         Text {
+             anchors { top: parent.top; left: parent.left; margins: 12 }
+diff --git a/rice.py b/rice.py
+index e35405e..ebe5a85 100644
+--- a/rice.py
++++ b/rice.py
+@@ -16,7 +16,7 @@ config = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
+ state = Path(os.getenv("XDG_STATE_HOME", Path.home() / ".local/state")) / "overdrive-rice"
+ state.mkdir(parents=True, exist_ok=True)
+ current = state / "theme"
+-prompt = Path(os.getenv("RICE_PROMPT", config / "oh-my-posh/distrous-nixos.omp.json"))
++prompt = Path(os.getenv("RICE_PROMPT", config / "oh-my-posh/zero-neon.omp.json"))
+ fetch = config / "fastfetch/config.jsonc"
+ plasma = ("KDE" in os.getenv("XDG_CURRENT_DESKTOP", "") and
+           not os.getenv("SSH_CONNECTION") and os.getenv("RICE_PLASMA") != "0" and
+@@ -49,7 +49,7 @@ def wallpaper(reset=False, **settings):
+       if (d.wallpaperPlugin!=="org.kde.image" && d.wallpaperPlugin!=="org.nixos.overdrive") continue;
+       d.currentConfigGroup=["Wallpaper","org.kde.image","General"];
+       var image=d.readConfig("Image","");
+-      if (!/^file:.*\\.(png|jpg|jpeg|webp|avif|bmp)$/i.test(image)) continue;
++      if (!/^file:.*\\.(png|jpg|jpeg|webp|avif|bmp|gif)$/i.test(image)) continue;
+       d.wallpaperPlugin="org.nixos.overdrive";
+       d.currentConfigGroup=["Wallpaper","org.nixos.overdrive","General"];
+       d.writeConfig("Image",image);
+@@ -146,7 +146,7 @@ def main():
+     active = current.read_text().strip() if current.exists() else "reset"
+     arg = sys.argv[1] if len(sys.argv) == 2 else "help"
+     if arg in ("help", "--help", "list", "status"):
+-        print(f"NIXOS // OVERDRIVE   [{active}]")
++        print(f"ARCH // OVERDRIVE   [{active}]")
+         for name, colors in palettes.items():
+             swatch = "".join("\033[38;2;%d;%d;%dm██" % tuple(bytes.fromhex(c[1:])) for c in colors[:4])
+             print(f"  {swatch}\033[0m  rice {name}")

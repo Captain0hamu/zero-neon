@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+src=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$src/build-output"
+cd "$src/build-output"
+export PYTHONDONTWRITEBYTECODE=1
+py=${PYTHON:-python3}
+"$py" -c 'import sys, cv2, numpy, scipy; from PIL import features; assert sys.version_info >= (3,14) and features.check("libimagequant"), "Python 3.14 and Pillow with libimagequant required"'
+"${CC:-cc}" -O3 -shared -fPIC "$src/dither.c" -o dither.so
+ln -sfn "$(command -v "${FFMPEG:-ffmpeg}")" ffmpeg
+"$py" "$src/scene.py"
+"$py" "$src/render.py" train
+if [[ ${1:-} == --preview ]]; then
+    "$py" "$src/encode.py" sample
+    "$py" "$src/pressure.py"
+else
+    "$py" "$src/encode.py"
+    "$py" "$src/pressure.py" render
+fi
+printf 'Output: %s\n' "$PWD"

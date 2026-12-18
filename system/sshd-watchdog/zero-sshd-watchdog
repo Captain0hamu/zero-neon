@@ -1,0 +1,19 @@
+#!/usr/bin/bash
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/bin
+state=$(/usr/bin/systemctl show --property=ActiveState --value sshd.service)
+case "$state" in
+    active|activating|reloading|deactivating)
+        exit 0
+        ;;
+    inactive|failed)
+        /usr/bin/sshd -t
+        printf 'sshd.service is %s; requesting start.\n' "$state"
+        /usr/bin/systemctl start sshd.service
+        /usr/bin/systemctl is-active --quiet sshd.service
+        ;;
+    *)
+        printf >&2 'Unexpected sshd.service state: %s; no changes made.\n' "$state"
+        exit 1
+        ;;
+esac

@@ -1,0 +1,15 @@
+# Local Nix outputs
+/.mpv-runtime
+/result
+/share/overdrive-rice/current
+/share/zero-fx/voice
+
+# Generated files; keep the archived GIFs and verification logs.
+/wallpaper/build-output/
+/share/zero-fx/kitty-view
+/share/zero-fx/kitty-view.new
+/share/zero-fx/zero-fx-render
+/share/zero-fx/zero-fx-render.new
+/share/zero-fx/overlay.moc
+__pycache__/
+*.py[cod]

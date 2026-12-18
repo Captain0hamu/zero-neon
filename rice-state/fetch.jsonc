@@ -1,0 +1,150 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fastfetch-cli/fastfetch/2.72.0/doc/json_schema.json",
+  "logo": {
+    "type": "file-raw",
+    "source": "$HOME/.config/fastfetch/arzi-blocks.ansi",
+    "padding": {
+      "top": 1,
+      "right": 3
+    },
+    "position": "left"
+  },
+  "general": {
+    "processingTimeout": 1500
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "#ff22cb",
+      "title": "#00ebff",
+      "output": "#ECEAF2",
+      "separator": "#7725ff"
+    },
+    "key": {
+      "width": 12
+    },
+    "size": {
+      "ndigits": 1
+    },
+    "bar": {
+      "width": 8,
+      "char": {
+        "elapsed": "━",
+        "total": "┄"
+      },
+      "border": {
+        "left": "[ ",
+        "right": " ]"
+      },
+      "color": {
+        "elapsed": "#00ebff",
+        "total": "#7725ff"
+      }
+    }
+  },
+  "modules": [
+    {
+      "type": "custom",
+      "format": "❱  A R Z I   /   A R C H  ❱",
+      "outputColor": "#ff22cb"
+    },
+    {
+      "type": "title",
+      "key": " ",
+      "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}",
+      "color": {
+        "user": "#00ebff",
+        "at": "#7725ff",
+        "host": "#F2EAF0"
+      },
+      "keyWidth": 1
+    },
+    {
+      "type": "custom",
+      "format": "├─ ⊙ MACHINE ────────────────────────",
+      "outputColor": "#ff22cb"
+    },
+    {
+      "type": "cpu",
+      "key": "│  CPU",
+      "keyColor": "#ff22cb",
+      "format": "{name}"
+    },
+    {
+      "type": "gpu",
+      "key": "│ 󰢮 GPU",
+      "keyColor": "#ff22cb",
+      "format": "{name}",
+      "detectionMethod": "pci"
+    },
+    {
+      "type": "memory",
+      "key": "│  RAM",
+      "keyColor": "#ffe600",
+      "format": "{percentage-bar} {percentage} / {total}",
+      "percent": {
+        "type": [
+          "num",
+          "bar"
+        ]
+      }
+    },
+    {
+      "type": "custom",
+      "format": "├─ ⊙ SYSTEM ─────────────────────────",
+      "outputColor": "#ff22cb"
+    },
+    {
+      "type": "os",
+      "key": "│  OS",
+      "keyColor": "#ff22cb"
+    },
+    {
+      "type": "kernel",
+      "key": "│  KERNEL",
+      "keyColor": "#ff22cb"
+    },
+    {
+      "type": "shell",
+      "key": "│  SHELL",
+      "keyColor": "#ff22cb",
+      "format": "{pretty-name} {version}"
+    },
+    {
+      "type": "terminal",
+      "key": "│  TERM",
+      "keyColor": "#00ebff"
+    },
+    {
+      "type": "custom",
+      "format": "├─ ⊙ SESSION ────────────────────────",
+      "outputColor": "#00ebff"
+    },
+    {
+      "type": "localip",
+      "key": "│ 󰩟 LAN",
+      "keyColor": "#00ebff",
+      "format": "{ipv4}  {ifname}",
+      "showIpv4": true,
+      "showIpv6": false,
+      "showMac": false,
+      "showPrefixLen": true,
+      "defaultRouteOnly": true
+    },
+    {
+      "type": "uptime",
+      "key": "│ 󰅐 UP",
+      "keyColor": "#00ebff"
+    },
+    {
+      "type": "custom",
+      "format": "╰────────────────────────────────────",
+      "outputColor": "#00ebff"
+    },
+    {
+      "type": "custom",
+      "format": "  \u001b[38;2;255;54;95m██ \u001b[38;2;255;156;80m██ \u001b[38;2;249;223;102m██ \u001b[38;2;73;245;140m██ \u001b[38;2;0;215;231m██ \u001b[38;2;162;122;255m██ \u001b[38;2;235;98;212m██\u001b[0m"
+    },
+    "break"
+  ]
+}

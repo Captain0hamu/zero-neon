@@ -1,0 +1,143 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$UID}"
+export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNTIME_DIR/bus}"
+state=$HOME/.local/state/zero-fx
+mkdir -p "$state"
+ctrl() { qdbus6 org.zeroneon.FX /FX "org.zeroneon.FX.$1" "${@:2}"; }
+kwin() { qdbus6 org.kde.KWin "$@"; }
+fx() { kwin /Effects "org.kde.kwin.Effects.$1" "${@:2}"; }
+kded() { qdbus6 org.kde.kded6 /kded "org.kde.kded6.$1" "${@:2}"; }
+write_receiver() {
+    local loaded=false startup popup
+    local -a popups=(--file plasmanotifyrc --group Services --group kwrited --key ShowPopups)
+    # KDED 6 still stores module startup flags in kded5rc.
+    local -a config=(--file kded5rc --group Module-kwrited --key autoload)
+    if kded loadedModules | grep -Fxq kwrited; then loaded=true; fi
+    if [[ $1 == off ]]; then
+        if [[ ! -e $state/kwrited ]]; then
+            startup=$(kreadconfig6 "${config[@]}" --default unset)
+            popup=$(kreadconfig6 "${popups[@]}" --default unset)
+            printf '%s %s %s\n' "$startup" "$loaded" "$popup" > "$state/kwrited"
+        fi
+        kwriteconfig6 "${popups[@]}" --notify --type bool false
+        kded setModuleAutoloading kwrited false
+        if [[ $loaded == true ]]; then kded unloadModule kwrited >/dev/null; fi
+    elif [[ -f $state/kwrited ]]; then
+        read -r startup loaded popup < "$state/kwrited"
+        if [[ $startup == unset ]]; then
+            kded setModuleAutoloading kwrited true
+            kwriteconfig6 "${config[@]}" --delete
+        else
+            kded setModuleAutoloading kwrited "$startup"
+        fi
+        if [[ $popup == unset ]]; then
+            kwriteconfig6 "${popups[@]}" --notify --delete
+        else
+            kwriteconfig6 "${popups[@]}" --notify --type bool "$popup"
+        fi
+        if [[ $loaded == true ]]; then kded loadModule kwrited >/dev/null; fi
+        mv "$state/kwrited" "$state/previous-kwrited"
+    fi
+}
+live() {
+    if [[ $(fx isEffectLoaded "$1") != "$2" ]]; then
+        if [[ $2 == true ]]; then
+            [[ $(fx loadEffect "$1") == true ]] || { printf 'Could not start %s\n' "$1" >&2; return 1; }
+        else
+            fx unloadEffect "$1"
+        fi
+    fi
+}
+plugins=(magiclamp squash glide scale slide zeroneon_tractor zeroneon_relay)
+panel() {
+    qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+        var mode='$1', id='com.zeroneon.pulse';
+        var p=panelById(2);
+        if (!p || p.location!=='bottom') throw new Error('Bottom dock unavailable');
+        var pulse=p.widgets().filter(function(w){return w.type===id;})[0];
+        if(mode==='on' && !pulse) {
+            pulse=p.addWidget(id);
+            if(!pulse) throw new Error('Cannot add CPU Pulse');
+            pulse.index=2;
+        } else if(mode==='off' && pulse) {
+            pulse.remove();
+            pulse=null;
+        }
+        print('Dock: '+(pulse ? 'on' : 'off'));"
+}
+save() {
+    if [[ ! -e $state/plugins ]]; then
+        fx loadedEffects > "$state/live"
+        for name in "${plugins[@]}"; do
+            prev=$(kreadconfig6 --file kwinrc --group Plugins --key "${name}Enabled" --default unset)
+            printf '%s %s\n' "$name" "$prev"
+        done > "$state/plugins.tmp"
+        mv "$state/plugins.tmp" "$state/plugins"
+    fi
+}
+setkey() {
+    if [[ $2 == unset ]]; then
+        kwriteconfig6 --file kwinrc --group Plugins --key "${1}Enabled" --delete
+    else
+        kwriteconfig6 --file kwinrc --group Plugins --key "${1}Enabled" --type bool "$2"
+    fi
+}
+case ${1:-status} in
+    on)
+        exec 9>"$state/lock"
+        flock 9
+        save
+        systemctl --user --quiet enable --now zero-fx.service
+        panel on
+        for name in "${plugins[@]}"; do
+            case "$name" in
+                zeroneon_*) setkey "$name" true ;;
+                *) setkey "$name" false ;;
+            esac
+        done
+        kwin /KWin org.kde.KWin.reconfigure
+        kwin /Scripting org.kde.kwin.Scripting.start
+        live zeroneon_tractor true
+        for name in magiclamp squash glide scale slide; do live "$name" false; done
+        write_receiver off
+        printf 'Zero Neon FX: on\n'
+        ;;
+    off)
+        exec 9>"$state/lock"
+        flock 9
+        if [[ -f $state/plugins ]]; then
+            while read -r name prev; do setkey "$name" "$prev"; done < "$state/plugins"
+            kwin /KWin org.kde.KWin.reconfigure
+            kwin /Scripting org.kde.kwin.Scripting.start
+            for name in zeroneon_tractor magiclamp squash glide scale slide; do
+                if grep -Fxq "$name" "$state/live"; then live "$name" true; else live "$name" false; fi
+            done
+            panel off
+            mv "$state/plugins" "$state/previous-plugins"
+        fi
+        systemctl --user --quiet disable --now zero-fx.service
+        write_receiver restore
+        printf 'Zero Neon FX: off\n'
+        ;;
+    status)
+        printf 'Window FX: %s\n' "$(kwin /Effects org.kde.kwin.Effects.isEffectLoaded zeroneon_tractor)"
+        printf 'Event relay: %s\n' "$(kwin /Scripting org.kde.kwin.Scripting.isScriptLoaded zeroneon_relay)"
+        panel status
+        if kded loadedModules | grep -Fxq kwrited; then
+            printf 'Local System Message Service: on\n'
+        else
+            printf 'Local System Message Service: off\n'
+        fi
+        if systemctl --user is-active --quiet zero-fx.service; then
+            ctrl Status
+        else
+            printf 'Overlay: off\n'
+        fi
+        ;;
+    demo) ctrl Demo ;;
+    mute) ctrl Mute true ;;
+    unmute) ctrl Mute false ;;
+    *) printf 'Usage: zero-fx [on|off|status|demo|mute|unmute]\n' >&2; exit 2 ;;
+esac

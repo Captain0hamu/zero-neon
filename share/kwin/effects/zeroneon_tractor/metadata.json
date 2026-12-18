@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Id": "zeroneon_tractor",
+        "Name": "Zero Neon • Tractor Beam",
+        "Description": "Beam windows into the saucer and pop them on close",
+        "Category": "Appearance",
+        "Icon": "transform-scale",
+        "License": "GPL-3.0-or-later",
+        "EnabledByDefault": false
+    },
+    "X-KDE-Ordering": 59,
+    "X-Plasma-API": "javascript"
+}
